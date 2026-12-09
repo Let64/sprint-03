@@ -1,7 +1,7 @@
 import express from 'express'
 
 const app = express()
-const porta = 3000
+const PORT = 3000
 
 //GET- página inicial
 app.get('/',(req, res) => {
@@ -52,6 +52,7 @@ app.get('/ajuda', (req, res) => {
     `;
     res.send(orientacoes);
 });
+
 //DESAFIO EXTRA
 app.get('/requisicao', (req, res) => {
   res.json({
@@ -60,10 +61,10 @@ app.get('/requisicao', (req, res) => {
     mensagem: "Solicitação recebida com sucesso!"
   });
 });
-// 01 — Iniciando o servidor na porta 3000
-app.listen(porta, () => {
-    console.log(`Servidor rodando em http://localhost:${porta}`);
-});
+
+app.listen(PORT, () => {
+    console.log(`Servidor rodando em http://localhost:${PORT}`);
+}) ;
 
 const mensagens = [
   { id: 1, usuario: "Ana", texto: "Bom dia!" },
@@ -86,20 +87,24 @@ app.get("/mensagens/:id", (req, res) => {
 });
 app.get("/total-mensagens", (req, res) => res.json({ total: mensagens.length }));
 
-function consultar (falhar = false ) {
-    return new Promise((resolve, reject) => {
-        setTimeout(()=> {
-        falhar
-        ? reject(new Error('Falhou'))
-        : resolve(mensagens)
-        }, 1000);
-    });
-} 
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Servidor em http://localhost:${PORT}`);
+});
+
+function consultar(falhar = false) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      falhar
+      ? reject ( new Error('Falhou'))
+      : resolve(mensagens);
+    }, 1000);
+  });
+}
 
 app.get("/mensagens-then", (req, res) => {
-    consultar()
-    .then(lista => res.json(lista))
-    .catch(() => res.status(500).json({erro:"Falha na consulta"}));
+  consultar ()
+  .then(lista => res.json(lista))
+  .catch(() => res.status(500).json({ erro: "Falha na consulta" }));
 });
 
 app.get("/mensagens-async", async (req, res) => {
@@ -113,15 +118,11 @@ app.get("/mensagens-async", async (req, res) => {
 });
 
 app.get("/mensagens-erro", async (req, res) => {
-    try {
-        res.json(await consultar(true));
-    } catch (erro) {
+  try {
+    res.json(await consultar(true));
+  } catch (erro) {
     res.status(500).json({
-    erro: "Falha simulada"
+      erro: "Falha simulada"
     });
-    }
-}); 
-
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Servidor em http://localhost:${PORT}`);
+  }
 });
